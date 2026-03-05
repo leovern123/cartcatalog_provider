@@ -47,3 +47,58 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// halaman Katalog
+class MyCatalog extends StatelessWidget {
+  const MyCatalog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final products = ['Nasi Goreng', 'Sate Ayam', 
+    'Es Teh', 'Ayam Bakar', 'Kopi'];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Katalog Makanan'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            onPressed: () => Navigator.pushNamed(context, '/cart'),
+          ), // IconButton
+        ],
+      ), // AppBar
+      body: ListView.builder(
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          return ListTile(
+            title: Text(products[index]),
+            trailing: AddButton(item: products[index]),
+          ); // ListTile
+        },
+      ), // ListView.builder
+    ); // Scaffold
+  }
+}
+
+
+// Widget Tombol Tambah (Menggunakan Provider)
+class AddButton extends StatelessWidget {
+  final String item;
+  const AddButton({required this.item, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // context.select memantau apakah item ini sudah ada di keranjang
+    final isInCart = context.select<CartModel, bool>((cart) => cart.items.contains(item));
+
+    return TextButton(
+      onPressed: isInCart
+          ? null
+          : () {
+              // context.read digunakan untuk memanggil fungsi tanpa
+              // 'mendengarkan' perubahan
+              context.read<CartModel>().add(item);
+            },
+      child: isInCart ? const Icon(Icons.check, color: Colors.green) : const Text('TAMBAH'),
+    ); // TextButton
+  }
+}
